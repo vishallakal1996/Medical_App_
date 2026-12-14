@@ -10,14 +10,18 @@
 <style>
 :root{--teal:#0f766e;--teal2:#14b8a6;--ink:#0f172a;--mut:#475569;--bg:#eef4f3;--line:#cbd5d1;--red:#b91c1c;--redbg:#fee2e2;--amb:#fef3c7}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:84px}
+body{margin:0;font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:24px}
 header{background:var(--ink);color:#fff;padding:12px 16px;position:sticky;top:0;z-index:20;border-bottom:4px solid var(--teal2)}
 header h1{margin:0;font-size:19px}header small{color:#99f6e4}
 main{max-width:720px;margin:0 auto;padding:12px}
 .tab{display:none}.tab.on{display:block}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--ink);z-index:20;padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;min-height:60px;background:none;border:0;color:#cbd5e1;font-size:12px;font-weight:600;padding:0 2px}
-nav button.on{color:#fff;background:var(--teal)}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mbtn{min-width:54px;min-height:50px;border:0;border-radius:10px;background:var(--teal);color:#fff;font-size:28px;font-weight:700;line-height:1}
+#menu{display:none;position:fixed;inset:0;z-index:30;background:rgba(15,23,42,.45)}#menu.on{display:block}
+#menu .list{position:absolute;right:10px;top:calc(env(safe-area-inset-top,0px) + 66px);background:#fff;border-radius:12px;min-width:230px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+#menu button{display:block;width:100%;min-height:54px;text-align:left;padding:0 20px;border:0;border-bottom:1px solid var(--line);background:#fff;font-size:17px;font-weight:600;color:var(--ink);cursor:pointer}
+#menu button:last-child{border:0}#menu button.on{background:var(--teal);color:#fff}
+.lnk{background:none;border:0;color:var(--teal);font:inherit;font-weight:700;text-decoration:underline;padding:6px 0;cursor:pointer;text-align:left}
 .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
 h2{font-size:17px;margin:0 0 10px}
 input,select,button,textarea{font:inherit}
@@ -48,11 +52,11 @@ label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin:8px 0
 #qr{display:flex;justify-content:center;padding:12px;background:#fff}#qr img,#qr canvas{max-width:100%}
 .change{font-size:26px;font-weight:800;color:var(--teal);margin-top:8px}.change.bad{color:var(--red)}
 .stat{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.stat div{background:var(--ink);color:#fff;border-radius:10px;padding:10px}.stat b{display:block;font-size:20px;color:#5eead4}
-#toast{position:fixed;left:12px;right:12px;bottom:76px;background:var(--ink);color:#fff;padding:12px 16px;border-radius:10px;z-index:60;display:none;border-left:6px solid var(--teal2);font-weight:600}
+#toast{position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--ink);color:#fff;padding:12px 16px;border-radius:10px;z-index:60;display:none;border-left:6px solid var(--teal2);font-weight:600}
 #toast.err{border-color:#f87171}
-#modal,#dmodal{position:fixed;inset:0;background:rgba(15,23,42,.7);z-index:50;display:none;align-items:flex-end;justify-content:center}
-#modal.on,#dmodal.on{display:flex}
-#modal .box,#dmodal .box{background:#fff;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px}
+#modal,#dmodal,#pmodal,#dcmodal,#vmodal{position:fixed;inset:0;background:rgba(15,23,42,.7);z-index:50;display:none;align-items:flex-end;justify-content:center}
+#modal.on,#dmodal.on,#pmodal.on,#dcmodal.on,#vmodal.on{display:flex}
+#modal .box,#dmodal .box,#pmodal .box,#dcmodal .box,#vmodal .box{background:#fff;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px}
 .dt{width:100%;border-collapse:collapse}.dt th{font-size:12px;text-align:left;padding:8px 6px;background:#e2f3f0;white-space:nowrap}.dt td{font-size:14px;border-bottom:1px solid var(--line);padding:8px 6px;vertical-align:top}
 .qin{width:64px;min-height:48px;text-align:center;font-weight:700;padding:4px}
 .pt{border-collapse:collapse}.pt input{min-height:40px;padding:4px 6px;font-size:14px}.pt th{font-size:12px;text-align:left;padding:3px}.pt td{padding:3px}
@@ -69,7 +73,17 @@ label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin:8px 0
 </style>
 </head>
 <body>
-<header><h1 id="hName">PharmBill</h1><small id="hSub">Medical shop billing</small></header>
+<header><div><h1 id="hName">PharmBill</h1><small id="hSub">Medical shop billing</small></div><button class="mbtn" onclick="toggleMenu()" aria-label="Open menu" aria-haspopup="true">⋮</button></header>
+<div id="menu" onclick="if(event.target===this)toggleMenu()"><div class="list">
+ <button class="on" data-t="bill" onclick="go('bill')">Billing</button>
+ <button data-t="stock" onclick="go('stock')">Inventory</button>
+ <button data-t="pur" onclick="go('pur')">Purchases</button>
+ <button data-t="dist" onclick="go('dist')">Distributors</button>
+ <button data-t="pat" onclick="go('pat')">Patients</button>
+ <button data-t="doc" onclick="go('doc')">Doctors</button>
+ <button data-t="hist" onclick="go('hist')">Sales</button>
+ <button data-t="set" onclick="go('set')">Settings</button>
+</div></div>
 <main>
 
 <section class="tab on" id="t-bill">
@@ -91,9 +105,10 @@ label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin:8px 0
  </div>
  <div class="card">
   <h2>Customer details</h2>
-  <label for="cn">Patient name</label><input id="cn" placeholder="Patient name">
+  <label for="patSel">Select saved patient</label><select id="patSel" onchange="pickPat(this.value)"><option value="">— new / type below —</option></select>
+  <label for="cn">Patient name</label><input id="cn" placeholder="Patient name" autocomplete="off">
   <label for="cp">Customer WhatsApp number</label><input id="cp" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number">
-  <label for="dn">Doctor name (optional)</label><input id="dn" placeholder="Dr.">
+  <label for="dn">Doctor (select saved or type, optional)</label><input id="dn" placeholder="Dr." list="docList" autocomplete="off">
  </div>
  <div class="grid">
   <button class="btn full" onclick="finish('save')">✔ Save bill</button>
@@ -124,6 +139,14 @@ label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin:8px 0
  <div class="card"><div class="row"><input id="dq" style="flex:1" type="search" placeholder="Search distributors" oninput="renderDist()"><button class="btn" onclick="openDist({})">+ Add</button></div></div>
  <div class="card" style="padding:4px"><div id="dtab" style="overflow-x:auto"></div></div>
 </section>
+<section class="tab" id="t-pat">
+ <div class="card"><div class="row"><input id="pq" style="flex:1" type="search" placeholder="Search patients" oninput="renderPat()"><button class="btn" onclick="openPat({})">+ Add</button></div></div>
+ <div class="card" style="padding:4px"><div id="ptab" style="overflow-x:auto"></div></div>
+</section>
+<section class="tab" id="t-doc">
+ <div class="card"><div class="row"><input id="kq" style="flex:1" type="search" placeholder="Search doctors" oninput="renderDoc()"><button class="btn" onclick="openDoc({})">+ Add</button></div></div>
+ <div class="card" style="padding:4px"><div id="ktab" style="overflow-x:auto"></div></div>
+</section>
 <section class="tab" id="t-hist">
  <div class="stat" id="stat"></div>
  <div class="card"><label for="hd">Show bills for date</label><div class="row"><input id="hd" type="date" style="flex:1" onchange="renderHist()"><button class="btn out sm" onclick="$('#hd').value='';renderHist()">All</button></div></div>
@@ -152,15 +175,6 @@ label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin:8px 0
  </div>
 </section>
 </main>
-
-<nav>
- <button class="on" data-t="bill" onclick="go('bill')">Billing</button>
- <button data-t="stock" onclick="go('stock')">Inventory</button>
- <button data-t="pur" onclick="go('pur')">Purchases</button>
- <button data-t="dist" onclick="go('dist')">Distributors</button>
- <button data-t="hist" onclick="go('hist')">Sales</button>
- <button data-t="set" onclick="go('set')">Settings</button>
-</nav>
 
 <div id="modal"><div class="box">
  <h2 id="mTitle">Add medicine</h2>
@@ -192,6 +206,24 @@ label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin:8px 0
  <label for="dDl">7. DL (Drug License No.)</label><input id="dDl">
  <div class="grid" style="margin-top:14px"><button class="btn out" onclick="closeDist()">Cancel</button><button class="btn" onclick="saveDist()">Save distributor</button></div>
 </div></div>
+<div id="pmodal"><div class="box">
+ <h2 id="pTitle">Add patient</h2>
+ <label for="pName">1. Name</label><input id="pName">
+ <label for="pAddr">2. Address</label><input id="pAddr">
+ <label for="pPhone">3. Phone</label><input id="pPhone" type="tel">
+ <label for="pDoc">4. Doctor (pick a saved doctor or type)</label><input id="pDoc" list="docList" autocomplete="off">
+ <div class="grid" style="margin-top:14px"><button class="btn out" onclick="closePat()">Cancel</button><button class="btn" onclick="savePat()">Save patient</button></div>
+</div></div>
+<div id="dcmodal"><div class="box">
+ <h2 id="cTitle">Add doctor</h2>
+ <label for="cName">1. Name of the Doctor</label><input id="cName" placeholder="Dr.">
+ <label for="cQual">2. Qualification</label><input id="cQual" list="qualList" placeholder="MBBS, MD, BHMS, BAMS"><datalist id="qualList"><option>MBBS</option><option>MD</option><option>MS</option><option>BHMS</option><option>BAMS</option><option>BDS</option></datalist>
+ <label for="cClinic">3. Name of the Hospital / Clinic</label><input id="cClinic">
+ <label for="cAddr">4. Address</label><input id="cAddr">
+ <div class="grid" style="margin-top:14px"><button class="btn out" onclick="closeDoc()">Cancel</button><button class="btn" onclick="saveDoc()">Save doctor</button></div>
+</div></div>
+<div id="vmodal"><div class="box" id="vbox"></div></div>
+<datalist id="docList"></datalist>
 <div id="toast"></div>
 <div id="receipt"></div>
 
@@ -205,10 +237,10 @@ async function boot(){
  try{DB=await new Promise(r=>{const q=indexedDB.open('pharmbill',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)})}catch(e){DB=null}
  const get=async(k,d)=>{let v;if(DB)v=await new Promise(r=>{const q=DB.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(undefined)});if(v===undefined){v=LS(k,d);if(DB&&v!==d)SV(k,v)}return v};
  meds=await get('ph_meds',[]);bills=await get('ph_bills',[]);purs=await get('ph_pur',[]);Object.assign(set,await get('ph_set',{}));
- masters=await get('ph_mas',[]);dists=await get('ph_dist',[]);migrate();
- head();loadSettings();renderCart();
+ masters=await get('ph_mas',[]);dists=await get('ph_dist',[]);pats=await get('ph_pat',[]);docs=await get('ph_doc',[]);migrate();
+ head();loadSettings();renderCart();fillLists();
 }
-let meds=[],masters=[],dists=[],bills=[],purs=[],pv=null,pscanner=null,DB=null;
+let meds=[],masters=[],dists=[],pats=[],docs=[],bills=[],purs=[],pv=null,pscanner=null,DB=null;
 let set={shop:'',addr:'',phone:'',dl:'',dl21:'',gstin:'',upi:'',paper:'thermal',gkey:'',seq:0};
 let cart=[],pay='cash',modalCtx=null,scanner=null,scanning=false,lastCode='',lastT=0,actx=null,tt;
 const med=id=>meds.find(m=>m.id===id);
@@ -219,7 +251,7 @@ function syncMaster(r){meds.forEach(b=>{if(b.mid===r.id)Object.assign(b,{name:r.
 const fefo=code=>meds.filter(m=>m.code===code&&m.stock>0).sort((x,y)=>(expState(x.exp)==='expired')-(expState(y.exp)==='expired')||(expEnd(x.exp)||0)-(expEnd(y.exp)||0));
 
 function toast(m,err){const t=$('#toast');t.textContent=m;t.className=err?'err':'';t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',2600)}
-function go(t){document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('on',e.id==='t-'+t));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));if(t==='stock')renderStock();if(t==='hist')renderHist();if(t==='pur')renderPur();if(t==='dist')renderDist();if(t==='set')loadSettings();if(t!=='bill'&&scanning)toggleScan();window.scrollTo(0,0)}
+function go(t){document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('on',e.id==='t-'+t));document.querySelectorAll('#menu button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));if(t==='stock')renderStock();if(t==='hist')renderHist();if(t==='pur')renderPur();if(t==='dist')renderDist();if(t==='pat')renderPat();if(t==='doc')renderDoc();if(t==='bill')fillLists();$('#menu').classList.remove('on');if(t==='set')loadSettings();if(t!=='bill'&&scanning)toggleScan();window.scrollTo(0,0)}
 
 /* expiry */
 function expEnd(e){const m=/^(\d{1,2})\/(\d{4})$/.exec(e||'');if(!m||+m[1]<1||+m[1]>12)return null;return new Date(+m[2],+m[1],0,23,59,59)}
@@ -370,11 +402,11 @@ function finish(act){
  const cash=parseFloat($('#cash')&&$('#cash').value);
  set.seq=(set.seq||0)+1;const d=new Date();
  const bill={id:Date.now(),inv:'INV-'+d.getFullYear()+'-'+String(set.seq).padStart(4,'0'),date:d.toISOString(),cust:$('#cn').value.trim(),phone:ph,doctor:$('#dn').value.trim(),mode:pay==='upi'?'UPI':'Cash',cash:pay==='cash'&&!isNaN(cash)?cash:null,
-  items:T.lines.map(l=>({code:l.m.code,name:l.m.name+(l.c.loose?' (loose)':''),hsn:l.m.hsn||'',batch:l.m.batch,exp:l.m.exp,qty:l.c.qty,mrp:l.c.loose?l.rt/(l.m.units||1):l.rt,gst:l.m.gst,disc:l.c.disc,amt:l.after})),
+  items:T.lines.map(l=>({code:l.m.code,mid:l.m.mid,name:l.m.name+(l.c.loose?' (loose)':''),hsn:l.m.hsn||'',batch:l.m.batch,exp:l.m.exp,qty:l.c.qty,mrp:l.c.loose?l.rt/(l.m.units||1):l.rt,gst:l.m.gst,disc:l.c.disc,amt:l.after})),
   od:T.od,sub:T.sub,disc:T.disc,cgst:T.cgst,sgst:T.sgst,total:T.total};
  T.lines.forEach(l=>{l.m.stock=Math.max(0,Math.round((l.m.stock-l.c.qty/(l.c.loose?(l.m.units||1):1))*1000)/1000)});
- bills.push(bill);SV('ph_bills',bills);SV('ph_meds',meds);SV('ph_set',set);
- cart=[];['#od','#cn','#cp','#dn'].forEach(s=>$(s).value='');renderCart();toast('Bill '+bill.inv+' saved');
+ bills.push(bill);SV('ph_bills',bills);autoPatDoc(bill);SV('ph_meds',meds);SV('ph_set',set);
+ cart=[];['#od','#cn','#cp','#dn','#patSel'].forEach(s=>$(s).value='');renderCart();toast('Bill '+bill.inv+' saved');
  if(act==='wa')waBill(bill);else if(act==='print')printBill(bill);
 }
 const fd=iso=>{const d=new Date(iso);return d.toLocaleDateString('en-IN')+' '+d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})};
@@ -517,6 +549,84 @@ function pvDistBtn(){const e=$('#pvsd');if(!e||!pv)return;e.style.display=pv.sup
 function pvSaveDist(){openDist({fromPv:true,pre:Object.assign({name:pv.sup,gst:pv.gstin},pv.dx||{})})}
 function autoDist(){if(!pv.sup||!pv.sup.trim()||findDist(pv.sup,pv.gstin))return;const x=pv.dx||{};dists.push({id:uid(),name:pv.sup.trim(),street:x.street||'',city:'',district:'',pin:'',state:'',country:'India',phone:x.phone||'',email:x.email||'',gst:String(pv.gstin||'').trim().toUpperCase(),fssai:x.fssai||'',dl:x.dl||''});SV('ph_dist',dists)}
 
+/* menu, patients, doctors */
+function toggleMenu(){$('#menu').classList.toggle('on')}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#menu').classList.remove('on')});
+const digits=x=>String(x||'').replace(/\D/g,'').slice(-10),nd=x=>String(x||'').toLowerCase().replace(/^dr\.?\s*/,'').trim();
+const PF={pName:'name',pAddr:'address',pPhone:'phone',pDoc:'doctor'},DCF={cName:'name',cQual:'qual',cClinic:'clinic',cAddr:'address'};
+function fillLists(){
+ const dl=$('#docList');if(dl)dl.innerHTML=docs.map(d=>`<option value="${esc(d.name)}">${esc(d.qual||'')}</option>`).join('');
+ const ps=$('#patSel');if(ps){const v=ps.value;ps.innerHTML='<option value="">— new / type below —</option>'+pats.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(p=>`<option value="${esc(p.id)}">${esc(p.name)}${p.phone?' · '+esc(p.phone):''}</option>`).join('');ps.value=v}
+}
+function pickPat(id){const p=pats.find(x=>x.id===id);if(!p)return;$('#cn').value=p.name;$('#cp').value=digits(p.phone);$('#dn').value=p.doctor||''}
+function autoPatDoc(b){
+ const ph=digits(b.phone),nm=(b.cust||'').trim();
+ if(nm||ph){const p=pats.find(x=>(ph&&digits(x.phone)===ph)||(nm&&x.name.trim().toLowerCase()===nm.toLowerCase()));
+  if(!p)pats.push({id:uid(),name:nm||ph,address:'',phone:ph,doctor:b.doctor||''});else{if(!p.doctor&&b.doctor)p.doctor=b.doctor;if(!p.phone&&ph)p.phone=ph}
+  SV('ph_pat',pats)}
+ const dn=(b.doctor||'').trim();if(dn&&!docs.some(x=>nd(x.name)===nd(dn))){docs.push({id:uid(),name:dn,qual:'',clinic:'',address:''});SV('ph_doc',docs)}
+ fillLists();
+}
+function closeView(){$('#vmodal').classList.remove('on')}
+function visitsHtml(vs,who){return vs.length?vs.map(b=>`<div class="card"><div class="row" style="justify-content:space-between"><b>${fd(b.date)}</b><b>${inr(b.total)}</b></div><small>Bill No. ${esc(b.inv)} · ${who?'Patient: '+esc(b.cust||'-')+' · ':''}Doctor: ${esc(b.doctor||'-')}</small><div style="font-size:14px;margin:6px 0">${b.items.map(i=>esc(i.name)+' · Batch '+esc(i.batch)+' · Qty '+i.qty+' · '+inr(i.amt)).join('<br>')}</div><button class="btn sm full" data-c="${b.id}" onclick="repeatBill(this.dataset.c)">↻ Repeat Medicines to Billing</button></div>`).join(''):'<p class="empty">No bills found.</p>'}
+function repeatBill(id){
+ const b=bills.find(x=>String(x.id)===String(id));if(!b)return;let n=0,miss=[];
+ b.items.forEach(i=>{const loose=/ \(loose\)$/.test(i.name),nm=i.name.replace(/ \(loose\)$/,'').toLowerCase();let mid=i.mid;
+  if(!mid||!masters.some(x=>x.id===mid)){const m=masters.find(x=>x.name.toLowerCase()===nm);mid=m&&m.id}
+  const bs=mid?meds.filter(x=>x.mid===mid&&x.stock>0).sort((x,y)=>(expState(x.exp)==='expired')-(expState(y.exp)==='expired')||(expEnd(x.exp)||0)-(expEnd(y.exp)||0)):[];
+  if(!bs.length){miss.push(i.name);return}
+  const m=bs[0];let c=cart.find(x=>x.code===m.id);if(!c){c={code:m.id,qty:1,disc:0,rate:null,loose};cart.push(c)}
+  c.loose=loose;c.qty=Math.max(1,Math.min(+i.qty||1,Math.floor(mx(c,m))||1));n++});
+ $('#cn').value=b.cust||'';$('#cp').value=b.phone||'';$('#dn').value=b.doctor||'';
+ closeView();go('bill');renderCart();toast(n+' medicine(s) loaded into the bill'+(miss.length?'. Not in stock: '+miss.join(', '):''),miss.length?1:0);
+}
+/* patients */
+let pctx=null;
+function renderPat(){
+ fillLists();const q=$('#pq').value.trim().toLowerCase();
+ const l=pats.filter(p=>!q||[p.name,p.address,p.phone,p.doctor].some(x=>String(x||'').toLowerCase().includes(q))).sort((a,b)=>a.name.localeCompare(b.name));
+ $('#ptab').innerHTML=l.length?`<table class="dt"><tr><th>Sr. No.</th><th>Name</th><th>Address</th><th>Phone</th><th>Doctor</th><th>Actions</th></tr>${l.map((p,i)=>`<tr><td>${i+1}</td><td><button class="lnk" data-c="${esc(p.id)}" onclick="viewPat(this.dataset.c)">${esc(p.name)}</button></td><td style="min-width:160px">${esc(p.address)}</td><td>${esc(p.phone)}</td><td>${esc(p.doctor)}</td><td style="white-space:nowrap"><button class="btn out sm" data-c="${esc(p.id)}" onclick="openPat({edit:this.dataset.c})">Edit</button> <button class="btn red sm" data-c="${esc(p.id)}" onclick="delPat(this.dataset.c)">Delete</button></td></tr>`).join('')}</table>`:'<p class="empty">No patients yet. Tap “+ Add”, or complete a bill with a patient name.</p>';
+}
+function openPat(o){pctx=o;const p=o.edit?pats.find(x=>x.id===o.edit):{};for(const k in PF)$('#'+k).value=p[PF[k]]||'';$('#pTitle').textContent=o.edit?'Edit patient':'Add patient';$('#pmodal').classList.add('on');setTimeout(()=>$('#pName').focus(),50)}
+function closePat(){$('#pmodal').classList.remove('on');pctx=null}
+function savePat(){
+ const o=pctx||{},rec={id:o.edit||uid()};for(const k in PF)rec[PF[k]]=$('#'+k).value.trim();
+ if(!rec.name)return toast('Enter the patient name',1);
+ if(pats.some(x=>x.id!==rec.id&&x.name.toLowerCase()===rec.name.toLowerCase()&&digits(x.phone)===digits(rec.phone)))return toast('This patient already exists',1);
+ const i=pats.findIndex(x=>x.id===rec.id);if(i>=0)pats[i]=rec;else pats.push(rec);SV('ph_pat',pats);closePat();renderPat();toast('Patient saved');
+}
+function delPat(id){const p=pats.find(x=>x.id===id);if(!confirm('Delete '+p.name+'? Past bills are kept.'))return;pats=pats.filter(x=>x.id!==id);SV('ph_pat',pats);renderPat()}
+function viewPat(id){
+ const p=pats.find(x=>x.id===id),ph=digits(p.phone),nm=p.name.trim().toLowerCase();
+ const vs=bills.filter(b=>(ph&&digits(b.phone)===ph)||(b.cust&&b.cust.trim().toLowerCase()===nm)).sort((a,b)=>new Date(b.date)-new Date(a.date));
+ $('#vbox').innerHTML=`<h2>Patient profile</h2><div class="card"><b style="font-size:19px">${esc(p.name)}</b><br><b>Address:</b> ${esc(p.address||'-')}<br><b>Phone:</b> ${esc(p.phone||'-')}<br><b>Doctor:</b> ${esc(p.doctor||'-')}</div><h2>Previous visits &amp; medicines (${vs.length})</h2>${visitsHtml(vs,false)}<button class="btn out full" onclick="closeView()">Close</button>`;
+ $('#vmodal').classList.add('on');
+}
+/* doctors */
+let kctx=null;
+function renderDoc(){
+ const q=$('#kq').value.trim().toLowerCase();
+ const l=docs.filter(d=>!q||[d.name,d.qual,d.clinic,d.address].some(x=>String(x||'').toLowerCase().includes(q))).sort((a,b)=>a.name.localeCompare(b.name));
+ $('#ktab').innerHTML=l.length?`<table class="dt"><tr><th>Sr. No.</th><th>Name of the Doctor</th><th>Qualification</th><th>Name of the Hospital / Clinic</th><th>Address</th><th>Actions</th></tr>${l.map((d,i)=>`<tr><td>${i+1}</td><td><button class="lnk" data-c="${esc(d.id)}" onclick="viewDoc(this.dataset.c)">${esc(d.name)}</button></td><td>${esc(d.qual)}</td><td>${esc(d.clinic)}</td><td style="min-width:160px">${esc(d.address)}</td><td style="white-space:nowrap"><button class="btn out sm" data-c="${esc(d.id)}" onclick="openDoc({edit:this.dataset.c})">Edit</button> <button class="btn red sm" data-c="${esc(d.id)}" onclick="delDoc(this.dataset.c)">Delete</button></td></tr>`).join('')}</table>`:'<p class="empty">No doctors yet. Tap “+ Add”, or enter a doctor name on a bill.</p>';
+}
+function openDoc(o){kctx=o;const d=o.edit?docs.find(x=>x.id===o.edit):{};for(const k in DCF)$('#'+k).value=d[DCF[k]]||'';$('#cTitle').textContent=o.edit?'Edit doctor':'Add doctor';$('#dcmodal').classList.add('on');setTimeout(()=>$('#cName').focus(),50)}
+function closeDoc(){$('#dcmodal').classList.remove('on');kctx=null}
+function saveDoc(){
+ const o=kctx||{},rec={id:o.edit||uid()};for(const k in DCF)rec[DCF[k]]=$('#'+k).value.trim();
+ if(!rec.name)return toast('Enter the doctor name',1);
+ if(docs.some(x=>x.id!==rec.id&&nd(x.name)===nd(rec.name)))return toast('This doctor already exists',1);
+ const i=docs.findIndex(x=>x.id===rec.id);if(i>=0)docs[i]=rec;else docs.push(rec);SV('ph_doc',docs);closeDoc();renderDoc();fillLists();toast('Doctor saved');
+}
+function delDoc(id){const d=docs.find(x=>x.id===id);if(!confirm('Delete '+d.name+'? Patients and bills are kept.'))return;docs=docs.filter(x=>x.id!==id);SV('ph_doc',docs);renderDoc();fillLists()}
+function viewDoc(id){
+ const d=docs.find(x=>x.id===id),k=nd(d.name);
+ const ps=pats.filter(p=>nd(p.doctor)===k),vs=bills.filter(b=>nd(b.doctor)===k).sort((a,b)=>new Date(b.date)-new Date(a.date));
+ $('#vbox').innerHTML=`<h2>Doctor profile</h2><div class="card"><b style="font-size:19px">${esc(d.name)}</b><br><b>Qualification:</b> ${esc(d.qual||'-')}<br><b>Hospital / Clinic:</b> ${esc(d.clinic||'-')}<br><b>Address:</b> ${esc(d.address||'-')}</div>
+ <h2>Linked patients (${ps.length})</h2><div class="card">${ps.length?ps.map(p=>`<div>${esc(p.name)}${p.phone?' · '+esc(p.phone):''}</div>`).join(''):'<p class="empty">No saved patients linked yet.</p>'}</div>
+ <h2>Bills referred (${vs.length})</h2>${visitsHtml(vs,true)}<button class="btn out full" onclick="closeView()">Close</button>`;
+ $('#vmodal').classList.add('on');
+}
+
 /* history */
 function renderHist(){
  const f=$('#hd').value,tk=new Date().toDateString();
@@ -538,7 +648,7 @@ function saveSettings(){
 }
 function head(){$('#hName').textContent=set.shop||'PharmBill';$('#hSub').textContent=set.dl?'DL No: '+set.dl:'Set up your shop in Settings'}
 function exportData(){
- const blob=new Blob([JSON.stringify({app:'pharmbill',version:1,exported:new Date().toISOString(),medicines:meds,masters:masters,distributors:dists,bills:bills,purchases:purs,settings:Object.assign({},set,{gkey:''})},null,2)],{type:'application/json'});
+ const blob=new Blob([JSON.stringify({app:'pharmbill',version:1,exported:new Date().toISOString(),medicines:meds,masters:masters,distributors:dists,patients:pats,doctors:docs,bills:bills,purchases:purs,settings:Object.assign({},set,{gkey:''})},null,2)],{type:'application/json'});
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='pharmbill-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast('Backup downloaded');
 }
 function importData(inp){
@@ -546,8 +656,8 @@ function importData(inp){
  r.onload=()=>{try{
   const d=JSON.parse(r.result);if(!d||d.app!=='pharmbill'||!Array.isArray(d.medicines)||!Array.isArray(d.bills))throw 0;
   if(!confirm('Restore backup? This replaces '+meds.length+' medicines and '+bills.length+' bills on this device with '+d.medicines.length+' medicines and '+d.bills.length+' bills from the file.'))return;
-  const gk=set.gkey;masters=Array.isArray(d.masters)?d.masters:[];dists=Array.isArray(d.distributors)?d.distributors:[];SV('ph_dist',dists);meds=d.medicines;migrate();bills=d.bills;purs=Array.isArray(d.purchases)?d.purchases:[];set=Object.assign(set,d.settings||{},{gkey:gk});cart=[];SV('ph_meds',meds);SV('ph_bills',bills);SV('ph_pur',purs);SV('ph_set',set);
-  head();loadSettings();renderCart();renderStock();renderHist();toast('Backup restored');
+  const gk=set.gkey;masters=Array.isArray(d.masters)?d.masters:[];dists=Array.isArray(d.distributors)?d.distributors:[];SV('ph_dist',dists);pats=Array.isArray(d.patients)?d.patients:[];docs=Array.isArray(d.doctors)?d.doctors:[];SV('ph_pat',pats);SV('ph_doc',docs);meds=d.medicines;migrate();bills=d.bills;purs=Array.isArray(d.purchases)?d.purchases:[];set=Object.assign(set,d.settings||{},{gkey:gk});cart=[];SV('ph_meds',meds);SV('ph_bills',bills);SV('ph_pur',purs);SV('ph_set',set);
+  head();loadSettings();renderCart();renderStock();renderHist();fillLists();toast('Backup restored');
  }catch(e){toast('Invalid backup file',1)}inp.value=''};
  r.readAsText(f);
 }
