@@ -16,7 +16,7 @@ header h1{margin:0;font-size:19px}header small{color:#99f6e4}
 main{max-width:720px;margin:0 auto;padding:12px}
 .tab{display:none}.tab.on{display:block}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--ink);z-index:20;padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;min-height:60px;background:none;border:0;color:#cbd5e1;font-size:14px;font-weight:600}
+nav button{flex:1;min-height:60px;background:none;border:0;color:#cbd5e1;font-size:12px;font-weight:600;padding:0 2px}
 nav button.on{color:#fff;background:var(--teal)}
 .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
 h2{font-size:17px;margin:0 0 10px}
@@ -50,9 +50,10 @@ label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin:8px 0
 .stat{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.stat div{background:var(--ink);color:#fff;border-radius:10px;padding:10px}.stat b{display:block;font-size:20px;color:#5eead4}
 #toast{position:fixed;left:12px;right:12px;bottom:76px;background:var(--ink);color:#fff;padding:12px 16px;border-radius:10px;z-index:60;display:none;border-left:6px solid var(--teal2);font-weight:600}
 #toast.err{border-color:#f87171}
-#modal{position:fixed;inset:0;background:rgba(15,23,42,.7);z-index:50;display:none;align-items:flex-end;justify-content:center}
-#modal.on{display:flex}
-#modal .box{background:#fff;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px}
+#modal,#dmodal{position:fixed;inset:0;background:rgba(15,23,42,.7);z-index:50;display:none;align-items:flex-end;justify-content:center}
+#modal.on,#dmodal.on{display:flex}
+#modal .box,#dmodal .box{background:#fff;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px}
+.dt{width:100%;border-collapse:collapse}.dt th{font-size:12px;text-align:left;padding:8px 6px;background:#e2f3f0;white-space:nowrap}.dt td{font-size:14px;border-bottom:1px solid var(--line);padding:8px 6px;vertical-align:top}
 .qin{width:64px;min-height:48px;text-align:center;font-weight:700;padding:4px}
 .pt{border-collapse:collapse}.pt input{min-height:40px;padding:4px 6px;font-size:14px}.pt th{font-size:12px;text-align:left;padding:3px}.pt td{padding:3px}
 #receipt{display:none}
@@ -119,6 +120,10 @@ label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin:8px 0
  <h2 style="margin:6px 2px">Purchase history</h2><div id="phist"></div>
 </section>
 <div id="pscan" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:55;padding:16px"><div id="preader" style="background:#fff;border-radius:10px;overflow:hidden"></div><button class="btn full red" style="margin-top:10px" onclick="stopPscan()">Cancel</button></div>
+<section class="tab" id="t-dist">
+ <div class="card"><div class="row"><input id="dq" style="flex:1" type="search" placeholder="Search distributors" oninput="renderDist()"><button class="btn" onclick="openDist({})">+ Add</button></div></div>
+ <div class="card" style="padding:4px"><div id="dtab" style="overflow-x:auto"></div></div>
+</section>
 <section class="tab" id="t-hist">
  <div class="stat" id="stat"></div>
  <div class="card"><label for="hd">Show bills for date</label><div class="row"><input id="hd" type="date" style="flex:1" onchange="renderHist()"><button class="btn out sm" onclick="$('#hd').value='';renderHist()">All</button></div></div>
@@ -152,6 +157,7 @@ label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin:8px 0
  <button class="on" data-t="bill" onclick="go('bill')">Billing</button>
  <button data-t="stock" onclick="go('stock')">Inventory</button>
  <button data-t="pur" onclick="go('pur')">Purchases</button>
+ <button data-t="dist" onclick="go('dist')">Distributors</button>
  <button data-t="hist" onclick="go('hist')">Sales</button>
  <button data-t="set" onclick="go('set')">Settings</button>
 </nav>
@@ -172,6 +178,20 @@ label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin:8px 0
  <div class="grid" style="margin-top:14px"><button class="btn out" onclick="closeModal()">Cancel</button><button class="btn" onclick="saveMed()">Save medicine</button></div>
 </div></div>
 
+<div id="dmodal"><div class="box">
+ <h2 id="dTitle">Add distributor</h2>
+ <label for="dName">1. Name (distributor / agency)</label><input id="dName">
+ <label>2. Address</label>
+ <input id="dStreet" placeholder="Street / Area" style="margin-bottom:6px">
+ <div class="grid"><input id="dCity" placeholder="City"><input id="dDist" placeholder="District"><input id="dPin" placeholder="Pincode" inputmode="numeric" maxlength="6"><input id="dState" placeholder="State"></div>
+ <input id="dCountry" placeholder="Country" style="margin-top:8px">
+ <label for="dPhone">3. Phone</label><input id="dPhone" type="tel" placeholder="Mobile / contact number">
+ <label for="dEmail">4. Email</label><input id="dEmail" type="email" autocapitalize="off">
+ <label for="dGst">5. GST (GSTIN)</label><input id="dGst" maxlength="15" style="text-transform:uppercase">
+ <label for="dFssai">6. FSSAI</label><input id="dFssai" inputmode="numeric">
+ <label for="dDl">7. DL (Drug License No.)</label><input id="dDl">
+ <div class="grid" style="margin-top:14px"><button class="btn out" onclick="closeDist()">Cancel</button><button class="btn" onclick="saveDist()">Save distributor</button></div>
+</div></div>
 <div id="toast"></div>
 <div id="receipt"></div>
 
@@ -185,10 +205,10 @@ async function boot(){
  try{DB=await new Promise(r=>{const q=indexedDB.open('pharmbill',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)})}catch(e){DB=null}
  const get=async(k,d)=>{let v;if(DB)v=await new Promise(r=>{const q=DB.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(undefined)});if(v===undefined){v=LS(k,d);if(DB&&v!==d)SV(k,v)}return v};
  meds=await get('ph_meds',[]);bills=await get('ph_bills',[]);purs=await get('ph_pur',[]);Object.assign(set,await get('ph_set',{}));
- masters=await get('ph_mas',[]);migrate();
+ masters=await get('ph_mas',[]);dists=await get('ph_dist',[]);migrate();
  head();loadSettings();renderCart();
 }
-let meds=[],masters=[],bills=[],purs=[],pv=null,pscanner=null,DB=null;
+let meds=[],masters=[],dists=[],bills=[],purs=[],pv=null,pscanner=null,DB=null;
 let set={shop:'',addr:'',phone:'',dl:'',dl21:'',gstin:'',upi:'',paper:'thermal',gkey:'',seq:0};
 let cart=[],pay='cash',modalCtx=null,scanner=null,scanning=false,lastCode='',lastT=0,actx=null,tt;
 const med=id=>meds.find(m=>m.id===id);
@@ -199,7 +219,7 @@ function syncMaster(r){meds.forEach(b=>{if(b.mid===r.id)Object.assign(b,{name:r.
 const fefo=code=>meds.filter(m=>m.code===code&&m.stock>0).sort((x,y)=>(expState(x.exp)==='expired')-(expState(y.exp)==='expired')||(expEnd(x.exp)||0)-(expEnd(y.exp)||0));
 
 function toast(m,err){const t=$('#toast');t.textContent=m;t.className=err?'err':'';t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',2600)}
-function go(t){document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('on',e.id==='t-'+t));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));if(t==='stock')renderStock();if(t==='hist')renderHist();if(t==='pur')renderPur();if(t==='set')loadSettings();if(t!=='bill'&&scanning)toggleScan();window.scrollTo(0,0)}
+function go(t){document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('on',e.id==='t-'+t));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));if(t==='stock')renderStock();if(t==='hist')renderHist();if(t==='pur')renderPur();if(t==='dist')renderDist();if(t==='set')loadSettings();if(t!=='bill'&&scanning)toggleScan();window.scrollTo(0,0)}
 
 /* expiry */
 function expEnd(e){const m=/^(\d{1,2})\/(\d{4})$/.exec(e||'');if(!m||+m[1]<1||+m[1]>12)return null;return new Date(+m[2],+m[1],0,23,59,59)}
@@ -401,14 +421,16 @@ function pvCalc(){
  pv.items.forEach(it=>{tax+=it._a*fac*(parseFloat(it.gst)||0)/100});
  const raw=taxable+tax,net=Math.round(raw),T={gross,pdt,bdv,disc:pdt+bdv,taxable,cgst:tax/2,sgst:tax/2,ro:net-raw,net};
  const x=$('#psum');if(x)x.innerHTML=`<div><span>Gross Amount (Goods Value)</span><b>${inr(gross)}</b></div><div><span>Product Discount Total</span><b>− ${inr(pdt)}</b></div><div><span>Bill Discount</span><b>− ${inr(bdv)}</b></div><div><span>Taxable Value</span><b>${inr(taxable)}</b></div><div><span>CGST</span><b>${inr(T.cgst)}</b></div><div><span>SGST</span><b>${inr(T.sgst)}</b></div><div><span>Round off</span><b>${T.ro>=0?'+':'−'} ${Math.abs(T.ro).toFixed(2)}</b></div><div class="grand"><span>Net Payable Amount</span><span>${inr(net)}</span></div>`;
- return T;
+ pvDistBtn();return T;
 }
 function renderPv(){
  const b=$('#pvbox');if(!pv){b.innerHTML='';return}const r2=n=>n?+(+n).toFixed(2):'';
  const cell=(i,it,[k,,w,n])=>k==='sr'?`<td><b>${i+1}</b></td>`:k==='disc'?`<td style="white-space:nowrap"><input id="pp${i}" style="min-width:58px;width:58px" type="number" min="0" step="any" placeholder="%" value="${r2(it.pdp)}" oninput="pvPd(${i},'p',this.value)"> <input id="pd${i}" style="min-width:72px;width:72px" type="number" min="0" step="any" placeholder="₹" value="${r2(it.pda)}" oninput="pvPd(${i},'a',this.value)"></td>`:k==='amt'?`<td><b id="pa${i}">0.00</b></td>`:`<td><input style="min-width:${w}px" ${n?'type="number" step="any"':''} value="${esc(it[k])}" oninput="pvSet(${i},'${k}',this.value)"></td>`;
  b.innerHTML=`<div class="card">${pv.img?`<img src="${pv.img}" style="max-width:100%;max-height:180px;border-radius:8px;margin-bottom:6px">`:''}
- <label>Distributor name</label><input value="${esc(pv.sup)}" oninput="pv.sup=this.value">
- <div class="grid"><div><label>Distributor GSTIN</label><input value="${esc(pv.gstin)}" style="text-transform:uppercase" oninput="pv.gstin=this.value"></div><div><label>Invoice No.</label><input value="${esc(pv.inv)}" oninput="pv.inv=this.value"></div>
+ <label>Select saved distributor</label><select onchange="pvDist(this.value)"><option value="">— choose a saved distributor —</option>${dists.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(d=>`<option value="${esc(d.id)}"${d.id===pv.did?' selected':''}>${esc(d.name)}${d.gst?' · '+esc(d.gst):''}</option>`).join('')}</select>
+ <label>Distributor name</label><input id="pvs" value="${esc(pv.sup)}" oninput="pv.sup=this.value;pv.did='';pvDistBtn()">
+ <button id="pvsd" class="btn out sm" style="display:none;margin-top:6px" onclick="pvSaveDist()">+ Save this distributor to the Distributors list</button>
+ <div class="grid"><div><label>Distributor GSTIN</label><input id="pvg" value="${esc(pv.gstin)}" style="text-transform:uppercase" oninput="pv.gstin=this.value;pvDistBtn()"></div><div><label>Invoice No.</label><input value="${esc(pv.inv)}" oninput="pv.inv=this.value"></div>
  <div><label>Invoice date</label><input type="date" value="${esc(pv.date)}" oninput="pv.date=this.value"></div><div></div>
  <div><label>Bill discount (%)</label><input id="bdp" type="number" min="0" step="any" value="${r2(pv.bd)}" placeholder="0" oninput="pvBd('p',this.value)"></div>
  <div><label>Bill discount amount (₹)</label><input id="bda" type="number" min="0" step="any" value="${r2(pv.bda)}" placeholder="0" oninput="pvBd('a',this.value)"></div></div>
@@ -423,11 +445,11 @@ async function pvPhoto(inp){
  if(!set.gkey){toast('Add your Gemini API key in Settings, or use manual entry',1);return}
  try{
   st.textContent='Preparing photo…';const img=await compress(f);st.textContent='Reading bill with Gemini…';
-  const prompt='This is an Indian wholesale pharmacy purchase invoice (like Rajmane Medical Stores). Return ONLY JSON: {"supplierName":string,"supplierGstin":string,"invoiceNo":string,"invoiceDate":"YYYY-MM-DD","billDiscountPercent":number (cash/bill discount % printed on the invoice, else 0),"billDiscountAmount":number (bill discount in rupees, else 0),"grossAmount":number,"netAmount":number,"items":[{"srNo":number,"hsnCode":string,"mfg":string (manufacturer short code or name),"medicineName":string,"packing":string (e.g. 10T, 75ML, 60CA),"batchNumber":string,"expiryDate":"MM/YY","mrp":number (printed MRP, else 0),"qty":number (billed qty only),"freeQty":number (free/scheme qty, else 0),"rate":number (purchase rate per pack),"gstPercent":number (total GST %, e.g. 5, 12, 18),"productDiscountPercent":number (item discount %, else 0),"productDiscountAmount":number (item discount in rupees, else 0),"amount":number (row total as printed)}]}. Include every medicine line in the same left-to-right column order as the invoice. Use empty string or 0 when unreadable. Do not invent values.';
+  const prompt='This is an Indian wholesale pharmacy purchase invoice (like Rajmane Medical Stores). Return ONLY JSON: {"supplierName":string,"supplierGstin":string,"supplierAddress":string,"supplierPhone":string,"supplierEmail":string,"supplierFssai":string,"supplierDl":string (drug licence no.),"invoiceNo":string,"invoiceDate":"YYYY-MM-DD","billDiscountPercent":number (cash/bill discount % printed on the invoice, else 0),"billDiscountAmount":number (bill discount in rupees, else 0),"grossAmount":number,"netAmount":number,"items":[{"srNo":number,"hsnCode":string,"mfg":string (manufacturer short code or name),"medicineName":string,"packing":string (e.g. 10T, 75ML, 60CA),"batchNumber":string,"expiryDate":"MM/YY","mrp":number (printed MRP, else 0),"qty":number (billed qty only),"freeQty":number (free/scheme qty, else 0),"rate":number (purchase rate per pack),"gstPercent":number (total GST %, e.g. 5, 12, 18),"productDiscountPercent":number (item discount %, else 0),"productDiscountAmount":number (item discount in rupees, else 0),"amount":number (row total as printed)}]}. Include every medicine line in the same left-to-right column order as the invoice. Use empty string or 0 when unreadable. Do not invent values.';
   const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key='+encodeURIComponent(set.gkey),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt},{inline_data:{mime_type:'image/jpeg',data:img.split(',')[1]}}]}],generationConfig:{responseMimeType:'application/json'}})});
   const j=await r.json();if(!r.ok)throw new Error(j.error&&j.error.message||'Gemini error '+r.status);
   const d=JSON.parse(j.candidates[0].content.parts.map(p=>p.text||'').join('').replace(/```json|```/g,'').trim()),ok=x=>/^\d{4}-\d{2}-\d{2}$/.test(x);
-  pvNew(img);pv.sup=d.supplierName||'';pv.gstin=d.supplierGstin||'';pv.inv=d.invoiceNo||'';if(ok(d.invoiceDate))pv.date=d.invoiceDate;pv.bd=d.billDiscountPercent||0;pv.bda=d.billDiscountAmount||0;pv.bdm=+pv.bda>0?'a':'p';
+  pvNew(img);pv.sup=d.supplierName||'';pv.gstin=d.supplierGstin||'';pv.dx={street:d.supplierAddress||'',phone:d.supplierPhone||'',email:d.supplierEmail||'',fssai:d.supplierFssai||'',dl:d.supplierDl||''};pv.inv=d.invoiceNo||'';if(ok(d.invoiceDate))pv.date=d.invoiceDate;pv.bd=d.billDiscountPercent||0;pv.bda=d.billDiscountAmount||0;pv.bdm=+pv.bda>0?'a':'p';
   (d.items||[]).forEach(it=>{const m=masters.find(x=>x.name.toLowerCase()===String(it.medicineName||'').toLowerCase()&&(!it.packing||x.pack.toLowerCase()===String(it.packing).toLowerCase()));
    pvRow({name:it.medicineName||'',pack:it.packing||(m?m.pack:''),mfg:it.mfg||(m?m.mfg:''),hsn:it.hsnCode||(m?m.hsn:''),batch:it.batchNumber||'',exp:it.expiryDate||'',qty:it.qty||0,free:it.freeQty||0,rate:it.rate||0,pdp:it.productDiscountPercent||0,pda:it.productDiscountAmount||0,pm:+it.productDiscountAmount>0?'a':'p',gst:it.gstPercent==null?12:it.gstPercent,mrp:it.mrp||0,code:m?m.code:''})});
   if(!pv.items.length)pvRow();renderPv();const T=pvCalc();
@@ -456,12 +478,44 @@ function pvConfirm(){
   const f={exp:it.exp,rate:parseFloat(it.rate)||0,mrp:parseFloat(it.mrp)||0},b=meds.find(x=>x.mid===m.id&&x.batch.toLowerCase()===batch.toLowerCase());
   if(b){b.exp=f.exp;b.rate=f.rate;if(f.mrp)b.mrp=f.mrp;b.stock+=q}
   else meds.push(Object.assign({id:uid(),mid:m.id,batch,stock:q},f,{name:m.name,type:m.type,pack:m.pack,units:m.units,hsn:m.hsn,gst:m.gst,mfg:m.mfg,mkt:m.mkt,code:m.code}))});
- purs.push({id:uid(),ts:Date.now(),sup:pv.sup,gstin:pv.gstin,inv:pv.inv,date:pv.date,bd:pv.bd,bda:pv.bda,total:T.net,tot:T,img:pv.img,items:JSON.parse(JSON.stringify(pv.items))});
+ autoDist();purs.push({id:uid(),ts:Date.now(),sup:pv.sup,gstin:pv.gstin,inv:pv.inv,date:pv.date,bd:pv.bd,bda:pv.bda,total:T.net,tot:T,img:pv.img,items:JSON.parse(JSON.stringify(pv.items))});
  SV('ph_mas',masters);SV('ph_meds',meds);SV('ph_pur',purs);pv=null;renderPv();renderPur();$('#pst').textContent='';toast('Stock updated: batch, expiry, rate and qty (paid + free) saved');
 }
 function renderPur(){
  $('#phist').innerHTML=purs.length?purs.slice().reverse().map(p=>`<div class="card"><div class="row" style="justify-content:space-between"><b>${esc(p.sup||'Distributor')}</b><b>${inr(p.total)}</b></div><small>Inv ${esc(p.inv||'-')} · ${esc(p.date)} · ${p.items.length} items${p.bd?' · Bill disc '+esc(p.bd)+'%':''}</small><details style="margin-top:6px"><summary style="min-height:40px;font-weight:600;color:var(--teal)">View bill &amp; items</summary>${p.img?`<img loading="lazy" src="${p.img}" style="max-width:100%;border-radius:8px">`:''}<div style="font-size:14px">${p.items.map(i=>esc(i.name||i.medicineName)+' · B '+esc(i.batch||i.batchNumber)+' · Qty '+(i.qty!=null?esc(i.qty)+(+i.free?'+'+esc(i.free)+' free':''):esc(i.quantity))).join('<br>')}</div></details></div>`).join(''):'<div class="card"><p class="empty">No purchase bills yet.</p></div>';
 }
+
+/* distributors */
+let dctx=null;
+const DF={dName:'name',dStreet:'street',dCity:'city',dDist:'district',dPin:'pin',dState:'state',dCountry:'country',dPhone:'phone',dEmail:'email',dGst:'gst',dFssai:'fssai',dDl:'dl'};
+const dAddr=d=>[d.street,d.city,d.district,d.pin,d.state,d.country].filter(Boolean).join(', ');
+const findDist=(n,g)=>dists.find(d=>(g&&d.gst&&d.gst.toUpperCase()===String(g).trim().toUpperCase())||(n&&d.name.toLowerCase()===String(n).trim().toLowerCase()));
+function renderDist(){
+ const q=$('#dq').value.trim().toLowerCase();
+ const l=dists.filter(d=>!q||[d.name,dAddr(d),d.phone,d.email,d.gst,d.fssai,d.dl].some(x=>String(x||'').toLowerCase().includes(q))).sort((a,b)=>a.name.localeCompare(b.name));
+ $('#dtab').innerHTML=l.length?`<table class="dt"><tr><th>Sr. No.</th><th>Name</th><th>Address</th><th>Phone</th><th>Email</th><th>GST</th><th>FSSAI</th><th>DL</th><th>Actions</th></tr>${l.map((d,i)=>`<tr><td>${i+1}</td><td><b>${esc(d.name)}</b></td><td style="min-width:200px">${esc(dAddr(d))}</td><td>${esc(d.phone)}</td><td>${esc(d.email)}</td><td>${esc(d.gst)}</td><td>${esc(d.fssai)}</td><td>${esc(d.dl)}</td><td style="white-space:nowrap"><button class="btn out sm" data-c="${esc(d.id)}" onclick="editDist(this.dataset.c)">Edit</button> <button class="btn red sm" data-c="${esc(d.id)}" onclick="delDist(this.dataset.c)">Delete</button></td></tr>`).join('')}</table>`:'<p class="empty">No distributors found. Tap “+ Add”, or save one from a purchase bill.</p>';
+}
+function openDist(o){
+ dctx=o;const d=o.edit?dists.find(x=>x.id===o.edit):Object.assign({country:'India'},o.pre||{});
+ for(const k in DF)$('#'+k).value=d[DF[k]]||'';
+ $('#dTitle').textContent=o.edit?'Edit distributor':'Add distributor';$('#dmodal').classList.add('on');setTimeout(()=>$('#dName').focus(),50);
+}
+function closeDist(){$('#dmodal').classList.remove('on');dctx=null}
+function editDist(id){openDist({edit:id})}
+function saveDist(){
+ const o=dctx||{},rec={id:o.edit||uid()};for(const k in DF)rec[DF[k]]=$('#'+k).value.trim();rec.gst=rec.gst.toUpperCase();
+ if(!rec.name)return toast('Enter the distributor name',1);
+ if(rec.gst&&!/^[0-9A-Z]{15}$/.test(rec.gst))return toast('GSTIN must be 15 letters/digits',1);
+ if(rec.email&&!/^\S+@\S+\.\S+$/.test(rec.email))return toast('Email looks invalid',1);
+ if(dists.some(x=>x.id!==rec.id&&(x.name.toLowerCase()===rec.name.toLowerCase()||(rec.gst&&x.gst===rec.gst))))return toast('This distributor already exists',1);
+ const i=dists.findIndex(x=>x.id===rec.id);if(i>=0)dists[i]=rec;else dists.push(rec);SV('ph_dist',dists);
+ closeDist();renderDist();if(o.fromPv&&pv){pv.sup=rec.name;pv.gstin=rec.gst;pv.did=rec.id;renderPv()}toast('Distributor saved');
+}
+function delDist(id){const d=dists.find(x=>x.id===id);if(!confirm('Delete '+d.name+'? Past purchase bills keep their records.'))return;dists=dists.filter(x=>x.id!==id);SV('ph_dist',dists);renderDist()}
+function pvDist(id){const d=dists.find(x=>x.id===id);if(!d||!pv)return;pv.sup=d.name;pv.gstin=d.gst;pv.did=d.id;$('#pvs').value=d.name;$('#pvg').value=d.gst;pvDistBtn()}
+function pvDistBtn(){const e=$('#pvsd');if(!e||!pv)return;e.style.display=pv.sup&&pv.sup.trim()&&!findDist(pv.sup,pv.gstin)?'block':'none'}
+function pvSaveDist(){openDist({fromPv:true,pre:Object.assign({name:pv.sup,gst:pv.gstin},pv.dx||{})})}
+function autoDist(){if(!pv.sup||!pv.sup.trim()||findDist(pv.sup,pv.gstin))return;const x=pv.dx||{};dists.push({id:uid(),name:pv.sup.trim(),street:x.street||'',city:'',district:'',pin:'',state:'',country:'India',phone:x.phone||'',email:x.email||'',gst:String(pv.gstin||'').trim().toUpperCase(),fssai:x.fssai||'',dl:x.dl||''});SV('ph_dist',dists)}
 
 /* history */
 function renderHist(){
@@ -484,7 +538,7 @@ function saveSettings(){
 }
 function head(){$('#hName').textContent=set.shop||'PharmBill';$('#hSub').textContent=set.dl?'DL No: '+set.dl:'Set up your shop in Settings'}
 function exportData(){
- const blob=new Blob([JSON.stringify({app:'pharmbill',version:1,exported:new Date().toISOString(),medicines:meds,masters:masters,bills:bills,purchases:purs,settings:Object.assign({},set,{gkey:''})},null,2)],{type:'application/json'});
+ const blob=new Blob([JSON.stringify({app:'pharmbill',version:1,exported:new Date().toISOString(),medicines:meds,masters:masters,distributors:dists,bills:bills,purchases:purs,settings:Object.assign({},set,{gkey:''})},null,2)],{type:'application/json'});
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='pharmbill-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast('Backup downloaded');
 }
 function importData(inp){
@@ -492,7 +546,7 @@ function importData(inp){
  r.onload=()=>{try{
   const d=JSON.parse(r.result);if(!d||d.app!=='pharmbill'||!Array.isArray(d.medicines)||!Array.isArray(d.bills))throw 0;
   if(!confirm('Restore backup? This replaces '+meds.length+' medicines and '+bills.length+' bills on this device with '+d.medicines.length+' medicines and '+d.bills.length+' bills from the file.'))return;
-  const gk=set.gkey;masters=Array.isArray(d.masters)?d.masters:[];meds=d.medicines;migrate();bills=d.bills;purs=Array.isArray(d.purchases)?d.purchases:[];set=Object.assign(set,d.settings||{},{gkey:gk});cart=[];SV('ph_meds',meds);SV('ph_bills',bills);SV('ph_pur',purs);SV('ph_set',set);
+  const gk=set.gkey;masters=Array.isArray(d.masters)?d.masters:[];dists=Array.isArray(d.distributors)?d.distributors:[];SV('ph_dist',dists);meds=d.medicines;migrate();bills=d.bills;purs=Array.isArray(d.purchases)?d.purchases:[];set=Object.assign(set,d.settings||{},{gkey:gk});cart=[];SV('ph_meds',meds);SV('ph_bills',bills);SV('ph_pur',purs);SV('ph_set',set);
   head();loadSettings();renderCart();renderStock();renderHist();toast('Backup restored');
  }catch(e){toast('Invalid backup file',1)}inp.value=''};
  r.readAsText(f);
