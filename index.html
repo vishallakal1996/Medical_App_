@@ -167,7 +167,7 @@ label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin:8px 0
  <div id="mNew" class="warn" style="display:none;background:#ccfbf1;color:#115e59;border-color:#0f766e">New barcode — enter the medicine details once, then add stock from Purchases.</div>
  <label for="mName">1. Medicine name</label><input id="mName" placeholder="e.g. Sinarest Plus Syp, Arflur P Tab">
  <label for="mType">2. Medicine type</label><select id="mType"><option>Tablet</option><option>Capsule</option><option>Syrup</option><option>Drops</option><option>Injection</option><option>Ointment</option><option>Powder</option><option>Rotacap</option><option>Other</option></select>
- <label for="mPack">3. Quantity</label><input id="mPack" placeholder="1, 2, 10, 15, 75ML, 100ML, 60CA">
+ <label for="mPack">3. Pack Quantity</label><input id="mPack" placeholder="1, 2, 10, 15, 75ML, 100ML, 60CA">
  <div class="grid">
   <div><label for="mHsn">4. HSN code</label><input id="mHsn" inputmode="numeric" placeholder="30049069"></div>
   <div><label for="mGst">5. GST %</label><select id="mGst"><option>0</option><option>5</option><option>12</option><option>18</option></select></div>
@@ -341,7 +341,7 @@ function openModal(o){
 function closeModal(){$('#modal').classList.remove('on');modalCtx=null}
 function saveMed(){
  const g=i=>$(i).value.trim(),name=g('#mName'),code=g('#mCode'),pack=g('#mPack');
- if(!name)return toast('Enter the medicine name',1);if(!pack)return toast('Enter the quantity, e.g. 10 or 75ML',1);const units=unitsOf(g('#mType'),pack);
+ if(!name)return toast('Enter the medicine name',1);if(!pack)return toast('Enter the pack quantity, e.g. 10 or 75ML',1);const units=unitsOf(g('#mType'),pack);
  const o=modalCtx||{},id=o.edit||uid();
  if(masters.some(x=>x.id!==id&&x.name.toLowerCase()===name.toLowerCase()&&x.pack.toLowerCase()===pack.toLowerCase()))return toast('This medicine and pack size already exist',1);
  if(code&&masters.some(x=>x.id!==id&&x.code===code))return toast('This barcode is linked to another medicine',1);
@@ -356,7 +356,7 @@ function renderStock(){
  const q=$('#sq').value.trim().toLowerCase();
  const l=masters.filter(m=>!q||[m.name,m.code,m.mfg,m.mkt].some(x=>String(x||'').toLowerCase().includes(q))).sort((a,b)=>a.name.localeCompare(b.name));
  $('#stock').innerHTML=l.length?l.map(m=>{const bs=meds.filter(b=>b.mid===m.id),t=bs.reduce((a,b)=>a+b.stock,0);
-  return `<div class="card"><b>${esc(m.name)}</b> <small>${esc(m.type)} · ${esc(m.pack)}</small> ${t<=5?'<span class="low">LOW STOCK</span>':''}<br><small>HSN ${esc(m.hsn||'-')} · GST ${m.gst}% · Mfg ${esc(m.mfg||'-')} · Mkt ${esc(m.mkt||'-')} · Barcode ${esc(m.code||'-')}</small>
+  return `<div class="card"><b>${esc(m.name)}</b> <small>${esc(m.type)} · Pack Qty ${esc(m.pack)}</small> ${t<=5?'<span class="low">LOW STOCK</span>':''}<br><small>HSN ${esc(m.hsn||'-')} · GST ${m.gst}% · Mfg ${esc(m.mfg||'-')} · Mkt ${esc(m.mkt||'-')} · Barcode ${esc(m.code||'-')}</small>
   <div style="margin:6px 0"><b>Total stock: ${sf(t)} packs</b></div>${bs.map(b=>{const s=expState(b.exp);return `<div style="font-size:14px;padding:3px 0">Batch ${esc(b.batch)} · Exp ${esc(b.exp)} · Rate ${inr(b.rate)} · MRP ${inr(b.mrp)} · Qty ${sf(b.stock)}${s==='expired'?' <span class="warn" style="padding:1px 6px">EXPIRED</span>':s==='soon'?' <span class="warn" style="padding:1px 6px">Expiring soon</span>':''}</div>`}).join('')}
   <div class="grid" style="margin-top:6px"><button class="btn out sm" data-c="${esc(m.id)}" onclick="editMed(this.dataset.c)">Edit</button><button class="btn red sm" data-c="${esc(m.id)}" onclick="delMed(this.dataset.c)">Delete</button></div></div>`}).join(''):'<div class="card"><p class="empty">No medicines yet. Tap “+ Add”, or scan a new barcode on the Billing tab.</p></div>';
 }
